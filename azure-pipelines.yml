@@ -41,3 +41,42 @@ steps:
     ArtifactName: 'CucumberReport'
     publishLocation: 'Container'
   displayName: 'Publish Cucumber Report'
+
+- task: PowerShell@2
+  condition: always()
+  inputs:
+    targetType: 'inline'
+    script: |
+      $smtpServer = "smtp.gmail.com"
+      $smtpPort = 587
+      $username = "your-email@gmail.com"
+      $password = "your-app-password"   # Use App Password, not normal Gmail password
+      $to = "recipient@example.com"
+      $subject = "Playwright Cucumber Pipeline - $(Build.Status)"
+      $body = @"
+      Hi Team,
+
+      The Playwright-Cucumber pipeline has completed.
+      - Build ID: $(Build.BuildId)
+      - Status: $(Build.Status)
+      - Branch: $(Build.SourceBranch)
+
+      Regards,
+      Azure DevOps Pipeline
+      "@
+
+      $reportPath = "$(System.DefaultWorkingDirectory)/reports/cucumber-report.html"
+
+      $mail = New-Object System.Net.Mail.MailMessage
+      $mail.From = $username
+      $mail.To.Add($to)
+      $mail.Subject = $subject
+      $mail.Body = $body
+      $mail.Attachments.Add($reportPath)
+
+      $smtp = New-Object System.Net.Mail.SmtpClient($smtpServer, $smtpPort)
+      $smtp.EnableSsl = $true
+      $smtp.Credentials = New-Object System.Net.NetworkCredential($username, $password)
+      $smtp.Send($mail)
+
+      Write-Host "✅ Email sent successfully."
