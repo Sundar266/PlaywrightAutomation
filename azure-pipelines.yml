@@ -4,6 +4,15 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
+parameters:
+  - name: browser
+    displayName: 'Choose the browser to run the tests' 
+    type: string
+    default: 'chromium'
+    values:
+      - chromium
+      - firefox
+
 steps:
 #Checkout your code
 - checkout: self
