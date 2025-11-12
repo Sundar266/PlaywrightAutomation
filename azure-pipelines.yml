@@ -1,40 +1,60 @@
 trigger:
-- main
+  branches:
+    include:
+      - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: windows-latest  # If you want to send emails via PowerShell
 
 parameters:
   - name: browser
-    displayName: 'Choose the browser to run the tests' 
+    displayName: 'Choose the browser to run the tests'
     type: string
     default: 'chromium'
     values:
       - chromium
       - firefox
+  
+  - name: triggerCommand
+    displayName: 'Choose the command to run the tests'
+    type: string
+    default: 'npx cucumber-js'
+    values:
+      - 'npx cucumber-js'
+      - 'npx cucumber-js --tags "@Smoke"'
+      - 'npx cucumber-js features/LoginPage.feature --retry 1 --exit --format html:reports/cucumber-report.html'
+      - 'npx cucumber-js features/LoginPage.feature --parallel 2 --exit --format html:reports/cucumber-report.html'
 
 steps:
-#Checkout your code
 - checkout: self
 
-#Set up Node.js (adjust version if needed)
 - task: UseNode@1
   inputs:
     version: '20.x'
   displayName: 'Setup Node.js'
 
-#Install dependencies
+- task: Cache@2
+  inputs:
+    key: 'npm | "$(Agent.OS)" | package-lock.json'
+    restoreKeys: 'npm | "$(Agent.OS)"'
+    path: ~/.npm
+  displayName: 'Cache npm packages'  
+
 - script: |
     npm ci
   displayName: 'Install dependencies'
 
-#Run Playwright tests with Cucumber
 - script: |
-    npx playwright install --with-deps
-    npx cucumber-js --tags "@Smoke" --exit
-  displayName: 'Run Playwright + Cucumber tests'
+    echo "Running tests on browser: ${{ parameters.browser }}"
+    ${{ parameters.triggerCommand }}
+  displayName: 'Run Playwright Cucumber tests'
+  env:
+    BROWSER: ${{ parameters.browser }}
 
-#Publish test report (optional but recommended)
+- script: |
+    mkdir -p reports
+  displayName: 'Ensure reports directory exists'
+
 - task: PublishBuildArtifacts@1
   inputs:
     PathtoPublish: 'reports'
@@ -49,9 +69,9 @@ steps:
     script: |
       $smtpServer = "smtp.gmail.com"
       $smtpPort = 587
-      $username = "your-email@gmail.com"
-      $password = "your-app-password"   # Use App Password, not normal Gmail password
-      $to = "recipient@example.com"
+      $username = "$(smtpUser)"
+      $password = "$(smtpPass)" 
+      $to = "sundar@talentoz.com"
       $subject = "Playwright Cucumber Pipeline - $(Build.Status)"
       $body = @"
       Hi Team,
@@ -79,4 +99,4 @@ steps:
       $smtp.Credentials = New-Object System.Net.NetworkCredential($username, $password)
       $smtp.Send($mail)
 
-      Write-Host "✅ Email sent successfully."
+      Write-Host "Email sent successfully."
