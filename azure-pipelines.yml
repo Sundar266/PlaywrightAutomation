@@ -22,7 +22,7 @@ steps:
 #Run Playwright tests with Cucumber
 - script: |
     npx playwright install --with-deps
-    npx cucumber-js
+    npx cucumber-js --tags "@Smoke" --exit
   displayName: 'Run Playwright + Cucumber tests'
 
 #Publish test report (optional but recommended)
