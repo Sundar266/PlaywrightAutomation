@@ -1,11 +1,4 @@
-import {
-  Before,
-  After,
-  BeforeAll,
-  AfterAll,
-  setWorldConstructor,
-  setDefaultTimeout
-} from "@cucumber/cucumber";
+import {  Before, After, BeforeAll, AfterAll, setWorldConstructor, setDefaultTimeout} from "@cucumber/cucumber";
 import { chromium, firefox } from "@playwright/test";
 import fs from "fs";
 
