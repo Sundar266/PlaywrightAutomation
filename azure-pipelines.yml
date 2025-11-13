@@ -3,6 +3,11 @@ trigger:
     include:
       - main
 
+pr:
+  branches:
+    include:
+      - main      
+
 pool:
   vmImage: windows-latest  # If you want to send emails via PowerShell
 
