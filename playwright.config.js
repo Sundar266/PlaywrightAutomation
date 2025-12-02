@@ -18,7 +18,7 @@ export default defineConfig({
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   
-  retries: 2,
+  retries: 0,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   use: {
@@ -34,6 +34,10 @@ export default defineConfig({
       use: { 
         name: 'chrome',
         headless: false,
+        viewport: null,
+        launchOptions:{
+          args:["--start-maximized"]
+        }
       },   
     },
 

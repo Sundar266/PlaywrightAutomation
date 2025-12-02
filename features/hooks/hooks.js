@@ -50,8 +50,9 @@ Before(async function () {
   this.page = await this.context.newPage();
 });
 
-Before({ tags: "@Regression" }, async function () {
-  console.log("Only will run for Regression tag scenarios");
+Before({ tags: "@LoggedIn" }, async function () {
+  this.context = await browser.newContext({  storageState: "storageState.json"  });
+  this.page = await this.context.newPage();
 });
 
 After( async function (){
